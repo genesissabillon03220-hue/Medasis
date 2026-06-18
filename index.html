@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro Médico</title>
+    <style>
+    
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: #4a6bdf;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            background: white;
+            color: #4a6bdf;
+            border-bottom: 3px solid #4a6bdf;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        button {
+            background: #4a6bdf;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        
+        button:hover {
+            background: #3b5acc;
+        }
+        
+        .med-list {
+            margin: 20px 0;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .med-item {
+            background: #f8f9fa;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .result {
+            background: #f0f8ff;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background: #4a6bdf;
+            color: white;
+        }
+        
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <div class="container">
+    <!-- Encabezado -->
+        <header>
+            <img src="logo.png" alt="Logo" class="logo-icon">
+    
+        </header>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="showTab(0)">Registrar Paciente</div>
+            <div class="tab" onclick="showTab(1)">Consultar por ID</div>
+        </div>
+        
+        <!-- Pestaña Registrar -->
+        <div class="content" id="tab0">
+            <h2>Registrar Nuevo Paciente</h2>
+            
+            <div class="form-group">
+                <label>ID del Paciente (único)</label>
+                <input type="text" id="patientId" placeholder="Ej: 0501-2008-15294" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Nombre Completo</label>
+                <input type="text" id="patientName" placeholder="Juan Pérez" required>
+            </div>
+            
+            <h3 style="margin: 20px 0 10px 0;">Agregar Medicamento</h3>
+            
+            <div class="form-group">
+                <label>Medicamento</label>
+                <input type="text" id="medName" placeholder="Paracetamol">
+            </div>
+            
+            <div class="form-group">
+                <label>Dosis</label>
+                <input type="text" id="medDose" placeholder="500mg">
+            </div>
+            
+            <div class="form-group">
+                <label>Horario</label>
+                <input type="text" id="medSchedule" placeholder="Cada 8 horas / 08:00 - 16:00 - 00:00">
+            </div>
+            
+            <button onclick="addMedication()"> Agregar Medicamento</button>
+            
+            <div class="med-list" id="medList"></div>
+            
+            <button onclick="savePatient()" style="margin-top: 20px; width: 100%; background: #28a745;">
+              Guardar Datos
+            </button>
+        </div>
+        
+        <!-- Pestaña Consultar -->
+        <div class="content" id="tab1" style="display: none;">
+            <h2>Consultar Información</h2>
+            
+            <div class="form-group">
+                <label>ID del Paciente</label>
+                <input type="text" id="searchId" placeholder="Ej: 0501-2008-15294">
+            </div>
+            
+            <button onclick="searchPatient()" style="width: 100%;"> Buscar</button>
+            
+            <div class="result" id="result">
+                <h3 id="resultName"></h3>
+                <p><strong>ID:</strong> <span id="resultId"></span></p>
+                
+                <h4>Medicamentos:</h4>
+                <table id="resultTable">
+                    <thead>
+                        <tr>
+                            <th>Medicamento</th>
+                            <th>Dosis</th>
+                            <th>Horario</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Base de datos en LocalStorage (fácil y suficiente para proyecto educativo)
+        let currentMedications = [];
+        
+        function showTab(tab) {
+            document.getElementById('tab0').style.display = tab === 0 ? 'block' : 'none';
+            document.getElementById('tab1').style.display = tab === 1 ? 'block' : 'none';
+            
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach((t, index) => {
+                t.classList.toggle('active', index === tab);
+            });
+        }
+        
+        function addMedication() {
+            const medName = document.getElementById('medName').value.trim();
+            const medDose = document.getElementById('medDose').value.trim();
+            const medSchedule = document.getElementById('medSchedule').value.trim();
+            
+            if (!medName || !medDose || !medSchedule) {
+                alert('Por favor completa todos los campos del medicamento');
+                return;
+            }
+            
+            currentMedications.push({
+                medicamento: medName,
+                dosis: medDose,
+                horario: medSchedule
+            });
+            
+            renderMedList();
+            
+            // Limpiar campos
+            document.getElementById('medName').value = '';
+            document.getElementById('medDose').value = '';
+            document.getElementById('medSchedule').value = '';
+        }
+        
+        function renderMedList() {
+            const container = document.getElementById('medList');
+            container.innerHTML = '<h4>Medicamentos agregados:</h4>';
+            
+            if (currentMedications.length === 0) {
+                container.innerHTML += '<p style="color:#666;">Aún no hay medicamentos</p>';
+                return;
+            }
+            
+            const ul = document.createElement('div');
+            currentMedications.forEach((med, index) => {
+                const div = document.createElement('div');
+                div.className = 'med-item';
+                div.innerHTML = `
+                    <div>
+                        <strong>${med.medicamento}</strong> - ${med.dosis}<br>
+                        <small>${med.horario}</small>
+                    </div>
+                    <button onclick="removeMed(${index})" style="background:#dc3545; padding:5px 10px; font-size:14px;">Eliminar</button>
+                `;
+                ul.appendChild(div);
+            });
+            container.appendChild(ul);
+        }
+        
+        function removeMed(index) {
+            currentMedications.splice(index, 1);
+            renderMedList();
+        }
+        
+        function savePatient() {
+            const id = document.getElementById('patientId').value.trim();
+            const name = document.getElementById('patientName').value.trim();
+            
+            if (!id || !name) {
+                alert('ID y Nombre son obligatorios');
+                return;
+            }
+            
+            if (currentMedications.length === 0) {
+                alert('Debes agregar al menos un medicamento');
+                return;
+            }
+            
+            // Cargar pacientes existentes
+            let patients = JSON.parse(localStorage.getItem('patients')) || {};
+            
+            // Guardar
+            patients[id] = {
+                nombre: name,
+                medicamentos: [...currentMedications]
+            };
+            
+            localStorage.setItem('patients', JSON.stringify(patients));
+            
+            // Mensaje de éxito
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'alert success';
+            alertDiv.textContent = ` Paciente ${name} guardado correctamente!`;
+            document.getElementById('tab0').appendChild(alertDiv);
+            
+            // Limpiar formulario
+            setTimeout(() => {
+                document.getElementById('patientId').value = '';
+                document.getElementById('patientName').value = '';
+                currentMedications = [];
+                renderMedList();
+                alertDiv.remove();
+            }, 2000);
+        }
+        
+        function searchPatient() {
+            const searchId = document.getElementById('searchId').value.trim();
+            if (!searchId) {
+                alert('Ingresa un ID');
+                return;
+            }
+            
+            const patients = JSON.parse(localStorage.getItem('patients')) || {};
+            const patient = patients[searchId];
+            
+            const resultDiv = document.getElementById('result');
+            
+            if (!patient) {
+                resultDiv.innerHTML = `<div class="alert error"> No se encontró paciente con ID: ${searchId}</div>`;
+                resultDiv.style.display = 'block';
+                return;
+            }
+            
+            document.getElementById('resultName').textContent = patient.nombre;
+            document.getElementById('resultId').textContent = searchId;
+            
+            const tbody = document.getElementById('resultBody');
+            tbody.innerHTML = '';
+            
+            patient.medicamentos.forEach(med => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${med.medicamento}</td>
+                    <td>${med.dosis}</td>
+                    <td>${med.horario}</td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            resultDiv.style.display = 'block';
+        }
+        
+        // Inicialización
+        window.onload = () => {
+            showTab(0);
+            renderMedList();
+        };
+    </script>
+</body>
+</html>
